@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#123b6d">
+  <meta name="description" content="A simple offline CBT practice website.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>My Offline CBT</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#182230;background:#f3f6fa;font-synthesis:none}
+    *{box-sizing:border-box} body{margin:0} button,input,select,textarea{font:inherit}
+    .top{background:#123b6d;color:white;padding:18px max(16px,env(safe-area-inset-left));}
+    .wrap{max-width:850px;margin:auto;padding:18px 14px 40px}
+    h1{font-size:1.35rem;margin:0 0 4px}.muted{color:#667085}.top .muted{color:#d8e6f6}
+    .card{background:white;border:1px solid #e3e8ef;border-radius:15px;padding:16px;margin:0 0 14px;box-shadow:0 2px 8px #18223008}
+    h2{font-size:1.08rem;margin:0 0 12px} label{display:block;font-weight:600;font-size:.92rem;margin:10px 0 6px}
+    input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:11px;background:white;color:#182230}
+    textarea{min-height:95px;resize:vertical}
+    button{border:0;border-radius:9px;padding:11px 14px;background:#1559a6;color:white;font-weight:650;cursor:pointer}
+    button.secondary{background:#e8eef6;color:#17395f}button.danger{background:#b42318}
+    button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+    .small{font-size:.85rem}.hidden{display:none!important}.question{font-size:1.08rem;font-weight:650;line-height:1.5;margin:12px 0}
+    .option{display:flex;gap:10px;align-items:flex-start;border:1px solid #dbe2ea;border-radius:10px;padding:12px;margin:8px 0;cursor:pointer}
+    .option.selected{border-color:#1559a6;background:#eef5ff}.option input{width:auto;margin-top:4px}
+    .timer{font-variant-numeric:tabular-nums;font-size:1.35rem;font-weight:800;color:#123b6d}
+    .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0}
+    .grid button{padding:9px 2px;background:#e8eef6;color:#23364d}.grid button.answered{background:#ccebd9;color:#14532d}.grid button.current{outline:3px solid #1559a6}
+    .progress{height:8px;background:#e8eef6;border-radius:9px;overflow:hidden}.progress>div{height:100%;background:#237a50;width:0}
+    .notice{padding:11px;border-radius:9px;background:#fff7e6;color:#7a4b00;font-size:.9rem}
+    .correct{background:#eaf7ef;border:1px solid #b7e2c5}.wrong{background:#fff0ef;border:1px solid #f2c1bd}
+    .bank{padding:10px;border:1px solid #e3e8ef;border-radius:9px;margin:7px 0}
+    footer{text-align:center;color:#667085;font-size:.8rem;padding:12px}
+    @media(min-width:650px){.grid{grid-template-columns:repeat(10,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+<header class="top"><div class="wrap" style="padding:0 14px"><h1>My Offline CBT</h1><div class="muted small">A simple personal examination practice tool</div></div></header>
+<main class="wrap">
+  <section id="home">
+    <div class="card">
+      <h2>Start an examination</h2>
+      <label for="bankSelect">Question bank</label><select id="bankSelect"><option value="">No question banks yet</option></select>
+      <label for="duration">Duration</label>
+      <select id="duration"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="custom">Custom</option></select>
+      <div id="customTimeWrap" class="hidden"><label for="customTime">Custom duration (minutes)</label><input id="customTime" type="number" min="1" max="600" value="20"></div>
+      <div class="row" style="margin-top:14px"><button id="startBtn" disabled>Start CBT</button><button class="secondary" id="manageBtn">Manage questions</button></div>
+      <p class="muted small">Your saved question banks stay in this browser on this device. Export a backup regularly.</p>
+    </div>
+    <div class="card"><h2>Question banks</h2><div id="bankList" class="muted small">No saved banks yet. Add questions below.</div>
+      <div class="row" style="margin-top:12px"><button class="secondary" id="exportAllBtn">Export all banks</button><button class="secondary" id="importBackupBtn">Restore backup</button><input id="backupFile" type="file" accept=".json,application/json" class="hidden"></div>
+    </div>
+    <div class="card" id="entryCard">
+      <h2>Add questions</h2>
+      <label for="bankName">Subject / question-bank name</label><input id="bankName" placeholder="e.g. BIO 112 – General Biology">
+      <label for="txtFile">Upload TXT question file</label><input id="txtFile" type="file" accept=".txt,text/plain">
+      <p class="muted small">Use the sample format below. The file can contain many questions.</p>
+      <details><summary class="small">View TXT format</summary><pre class="small" style="white-space:pre-wrap">1. Which organelle produces most cellular ATP?
+A. Ribosome
+B. Mitochondrion
+C. Nucleus
+D. Golgi apparatus
+ANSWER: B
+EXPLANATION: Mitochondria are the main site of aerobic ATP production.
+
+2. What is the basic unit of life?
+A. Tissue
+B. Organ
+C. Cell
+D. Organism
+ANSWER: C
+EXPLANATION: The cell is the basic structural and functional unit of life.</pre></details>
+      <button id="uploadTxtBtn" style="margin-top:10px">Import TXT questions</button>
+      <hr style="border:0;border-top:1px solid #e8edf2;margin:18px 0">
+      <h2>Enter a question manually</h2>
+      <label for="manualQuestion">Question</label><textarea id="manualQuestion" placeholder="Type the question here"></textarea>
+      <div class="row"><div><label for="optA">Option A</label><input id="optA"></div><div><label for="optB">Option B</label><input id="optB"></div></div>
+      <div class="row"><div><label for="optC">Option C</label><input id="optC"></div><div><label for="optD">Option D</label><input id="optD"></div></div>
+      <label for="correctAnswer">Correct answer</label><select id="correctAnswer"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+      <label for="manualExplanation">Explanation (optional)</label><textarea id="manualExplanation" placeholder="Explain why the answer is correct"></textarea>
+      <button id="addManualBtn" style="margin-top:10px">Save question</button>
+      <p id="entryMessage" class="small muted" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="exam" class="hidden">
+    <div class="card">
+      <div class="row"><div><div class="muted small" id="examBankName"></div><strong id="questionCounter">Question 1</strong></div><div style="text-align:right"><div class="muted small">Time remaining</div><div class="timer" id="timer">30:00</div></div></div>
+      <div class="progress" style="margin-top:12px"><div id="progressBar"></div></div>
+      <div id="questionText" class="question"></div>
+      <div id="options"></div>
+      <div class="row" style="margin-top:15px"><button class="secondary" id="prevBtn">Previous</button><button id="nextBtn">Next</button></div>
+    </div>
+    <div class="card"><strong class="small">Question navigation</strong><div id="questionGrid" class="grid"></div><div class="row"><span id="answeredCount" class="muted small">0 answered</span><button class="danger" id="submitBtn">Submit examination</button></div></div>
+  </section>
+
+  <section id="results" class="hidden">
+    <div class="card"><h2>Examination result</h2><div id="scoreSummary"></div><div class="row" style="margin-top:14px"><button id="newExamBtn">Back to home</button><button class="secondary" id="reviewToggleBtn">Review answers</button></div></div>
+    <div id="review" class="hidden"></div>
+  </section>
+  <footer>Offline CBT • Your data is stored in this browser on this device.</footer>
+</main>
+<script src="app.js"></script>
+</body></html>
